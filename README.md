@@ -19,13 +19,13 @@ A pinch-out is the place where a rock layer thins sideways until it disappears. 
 
 ## Weights and data
 
-The weights and data are available on [Zenodo](https://doi.org/10.5281/zenodo.XXXXXXX):
+Download the weights and data from the [v1.0.0 release](https://github.com/shimon-cohen/DeepPinch/releases/tag/v1.0.0):
 
-| Folder | Content |
+| File | Content |
 |---|---|
-| `model/` | Seven models trained on synthetic data |
-| `synthetic/` | 300 labeled synthetic samples, with predictions |
-| `real/` | 75 labeled crops from the Gabriela survey and a slice of the F3 block, with predictions |
+| `model.zip` (1.9 GB) | Seven models trained on synthetic data |
+| `synthetic.zip` (170 MB) | 300 labeled synthetic samples, with predictions |
+| `real.zip` (328 MB) | 75 labeled crops from the Gabriela survey and a slice of the F3 block, with predictions |
 
 [`data/README.md`](data/README.md) explains where to put the files, their format and how to load them.
 

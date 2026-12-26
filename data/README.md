@@ -2,7 +2,7 @@
 
 Weights and data of [DeepPinch](https://github.com/shimon-cohen/DeepPinch), a model that detects stratigraphic pinch-outs in 2D seismic images.
 
-Download the files from [Zenodo](https://doi.org/10.5281/zenodo.XXXXXXX). In the `data/` folder of the code repository, unzip `model.zip`, `synthetic.zip` and `real.zip`:
+Download `model.zip`, `synthetic.zip` and `real.zip` from the [v1.0.0 release](https://github.com/shimon-cohen/DeepPinch/releases/tag/v1.0.0), and unzip them in the `data/` folder of the code repository:
 
 ```
 data/
