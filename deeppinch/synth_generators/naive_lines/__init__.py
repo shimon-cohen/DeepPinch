@@ -1,0 +1,1 @@
+from .seismic_generator import create_sample as naive_generate_seismic

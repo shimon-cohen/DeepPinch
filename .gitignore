@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.venv/
+venv/
+
+# Weights and data (see data/README.md)
+*.pt
+*.npz
+/data/*
+!/data/README.md
+
+# Outputs
+outputs/
+steps/
+
+# Seismic volumes
+*.hdf5
+*.h5
+*.segy
+*.sgy
+
+# Project page
+dist/
+.astro/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.production
+
+# Editors and systems
+.DS_Store
+.idea/

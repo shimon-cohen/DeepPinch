@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deeppinch"
+version = "1.0.0"
+description = "Few-shot stratigraphic pinch-out detection in seismic images via synthetic pre-training"
+readme = "README.md"
+license = { file = "LICENSE.md" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.25",
+    "scipy",
+    "scikit-learn",
+    "networkx",
+    "pandas",
+    "matplotlib",
+    "tqdm",
+    "torch>=2.1",
+    "torchvision>=0.16",
+    "h5py",
+    "hdf5plugin",
+]
+
+[tool.setuptools.packages.find]
+include = ["deeppinch*"]

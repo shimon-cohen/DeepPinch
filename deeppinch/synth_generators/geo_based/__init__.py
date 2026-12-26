@@ -1,0 +1,2 @@
+from .informed_creation import generate_seismic as informed_generate_seismic
+from .waveform_2d import generate_seismic as waveform_generate_seismic

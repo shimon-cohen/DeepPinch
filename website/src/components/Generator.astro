@@ -1,0 +1,23 @@
+---
+import Picture from "./Picture.astro";
+
+interface Props {
+  name: string;
+  images: [ImageMetadata, ImageMetadata];
+}
+
+const { name, images } = Astro.props;
+---
+
+<h3>{name}</h3>
+<slot />
+<div class="my-6 grid grid-cols-2 gap-3 [&_img]:my-0">
+  {
+    images.map((src, i) => (
+      <Picture
+        src={src}
+        alt={`${name} synthetic seismic image, example ${i + 1}, with pinch-out labels circled in red`}
+      />
+    ))
+  }
+</div>

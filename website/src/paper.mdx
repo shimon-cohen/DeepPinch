@@ -1,0 +1,219 @@
+---
+title: "DeepPinch: Few-Shot Pinch-Out Detection in Seismic Images"
+theme: device
+favicon: favicon.svg
+description: Detecting stratigraphic pinch-outs in seismic images by pre-training on synthetic data and finetuning on a few real slices.
+thumbnail: thumbnail.jpg
+noindex: true
+---
+
+import Header from "./components/Header.astro";
+import HighlightedSection from "./components/HighlightedSection.astro";
+import Figure from "./components/Figure.astro";
+import Generator from "./components/Generator.astro";
+import ImageGrid from "./components/ImageGrid.astro";
+import Picture from "./components/Picture.astro";
+import Wide from "./components/Wide.astro";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/starwind/tabs";
+import { Comparison } from "./components/Comparison.tsx";
+
+import f3Heatmap from "./assets/f3-heatmap.jpg";
+import f3Detections from "./assets/f3-detections.jpg";
+import pinchoutReal from "./assets/pinchout-real.jpg";
+import pinchoutSynth from "./assets/pinchout-synth.jpg";
+import ambiguityRaw from "./assets/ambiguity-raw.jpg";
+import ambiguityCount from "./assets/ambiguity-count.jpg";
+import ambiguity1 from "./assets/ambiguity-interp-1.jpg";
+import ambiguity2 from "./assets/ambiguity-interp-2.jpg";
+import ambiguity3 from "./assets/ambiguity-interp-3.jpg";
+import naive1 from "./assets/synth-naive-1.jpg";
+import naive2 from "./assets/synth-naive-2.jpg";
+import informed1 from "./assets/synth-informed-1.jpg";
+import informed2 from "./assets/synth-informed-2.jpg";
+import waveform1 from "./assets/synth-waveform-1.jpg";
+import waveform2 from "./assets/synth-waveform-2.jpg";
+import gabriela100 from "./assets/gabriela-100.jpg";
+import gabriela1000 from "./assets/gabriela-1000.jpg";
+import gabriela2540 from "./assets/gabriela-2540.jpg";
+import gabriela3300 from "./assets/gabriela-3300.jpg";
+
+<Header
+  title="DeepPinch: Few-Shot Stratigraphic Pinch-Out Detection in Seismic Images via Synthetic Pre-training"
+  authors={[
+    { name: "Shimon Cohen", notes: ["1"] },
+    { name: "Amotz Agnon", notes: ["2"] },
+    { name: "Michael Werman", notes: ["1"] },
+  ]}
+  conference="The Hebrew University of Jerusalem"
+  notes={[
+    { symbol: "1", text: "School of Computer Science and Engineering" },
+    { symbol: "2", text: "Institute of Earth Sciences" },
+  ]}
+  links={[
+    { name: "Paper", url: "https://arxiv.org/abs/0000.00000", icon: "academicons:arxiv" },
+    { name: "GitHub", url: "https://github.com/shimon-cohen/DeepPinch", icon: "ri:github-line" },
+  ]}
+/>
+
+<Wide>
+  <Figure>
+    <Comparison slot="figure" client:load labelOne="Predicted heatmap" labelTwo="Detections">
+      <Picture slot="itemOne" src={f3Heatmap} alt="Seismic section from the F3 block overlaid with the predicted pinch-out heatmap, showing small bright spots at layer terminations" priority />
+      <Picture slot="itemTwo" src={f3Detections} alt="The same F3 section with detected pinch-outs marked by small red circles" priority />
+    </Comparison>
+    <Fragment slot="caption">Drag the slider. DeepPinch on a section of the Netherlands F3 block, a survey it never saw, after training **only on synthetic data**. Brighter spots mean a higher predicted probability. The detections use a low threshold (0.05), which favors finding more pinch-outs over avoiding false alarms.</Fragment>
+  </Figure>
+</Wide>
+
+<HighlightedSection>
+
+## Abstract
+
+Automated interpretation of seismic reflection data is critical for subsurface geological analysis, yet the localization of stratigraphic features like pinch-outs (and terminations in general) remains an open challenge. The primary bottleneck is the prohibitive cost of generating accurate, pixel-level annotations, which traditionally requires laborious expert interpretation of full 3D seismic volumes. In this paper, we propose a few-shot domain adaptation framework to detect pinch-out wedges in 2D seismic images using synthetic data, and introduce three distinct frameworks for synthetic data generation, enabling the creation of expansive, diverse, and precisely annotated datasets for pre-training. We utilize an Attention U-Net architecture equipped with Instance Normalization and Dropout to predict localized pinch-out probabilities. Our extensive experiments demonstrate that pre-training on a diverse synthetic corpus, followed by finetuning on a severely limited dataset of real seismic slices, yields significant performance gains. This two stage pipeline drastically outperforms models trained exclusively on real or synthetic data, successfully bridging the domain gap and providing a scalable solution for fine-grained stratigraphic feature extraction.
+
+</HighlightedSection>
+
+## What is a pinch-out?
+
+A pinch-out is the place where a rock layer thins sideways until it disappears. In a seismic image it looks like a wedge: two reflectors that close onto each other.
+
+<ImageGrid>
+  <Figure>
+    <Picture slot="figure" src={pinchoutReal} alt="Real seismic crop with two pinch-outs circled in green and a fault-related false pattern circled in red" />
+    <Fragment slot="caption">Real</Fragment>
+  </Figure>
+  <Figure>
+    <Picture slot="figure" src={pinchoutSynth} alt="Synthetic seismic crop with one pinch-out circled in green" />
+    <Fragment slot="caption">Synthetic</Fragment>
+  </Figure>
+</ImageGrid>
+
+Pinch-outs are circled in green. The red ellipse marks a look-alike: layers that close at a fault and reopen.
+
+### Why labeling them is hard
+
+Experts can disagree about where a pinch-out is, or whether there is one, because noise and faults hide the signal near its tip. In the section below, three reflectors on the left become four on the right, so at least one pinch-out must lie between them. Its position is still open, and all three interpretations fit the data.
+
+<Tabs defaultValue="count">
+  <TabsList class="h-auto flex-wrap">
+    <TabsTrigger value="raw">Raw</TabsTrigger>
+    <TabsTrigger value="count">Count</TabsTrigger>
+    <TabsTrigger value="one">Reading 1</TabsTrigger>
+    <TabsTrigger value="two">Reading 2</TabsTrigger>
+    <TabsTrigger value="three">Reading 3</TabsTrigger>
+  </TabsList>
+  <TabsContent value="raw">
+    <Figure>
+      <Picture slot="figure" src={ambiguityRaw} alt="Raw seismic section without annotations" />
+      <Fragment slot="caption">The section as an interpreter sees it.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="count">
+    <Figure>
+      <Picture slot="figure" src={ambiguityCount} alt="The section with two blue bounding reflectors; three reflectors are counted on the left and four on the right" />
+      <Fragment slot="caption">Between the two blue reflectors there are 3 reflectors on the left and 4 on the right.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="one">
+    <Figure>
+      <Picture slot="figure" src={ambiguity1} alt="Interpretation with four traced reflectors, where a green one starts inside the zone" />
+      <Fragment slot="caption">A new reflector (green) starts inside the zone, and the others continue across it.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="two">
+    <Figure>
+      <Picture slot="figure" src={ambiguity2} alt="Interpretation with three continuous reflectors and a short green one near the right edge" />
+      <Fragment slot="caption">Three reflectors run across the section, and a short green one ends against the purple one, much farther to the right.</Fragment>
+    </Figure>
+  </TabsContent>
+  <TabsContent value="three">
+    <Figure>
+      <Picture slot="figure" src={ambiguity3} alt="Interpretation with several short reflectors that each end inside the zone" />
+      <Fragment slot="caption">Several short reflectors each end inside the zone, giving multiple closely spaced pinch-outs.</Fragment>
+    </Figure>
+  </TabsContent>
+</Tabs>
+
+## Three synthetic data generators
+
+Real labels are scarce, so we generate seismic images whose pinch-outs are known exactly. The three generators span a range of geological realism, and all are far cheaper to run than physical simulation. Red circles mark the generated labels.
+
+<Generator name="Naive" images={[naive1, naive2]}>
+  Random lines form the structure, with no geological context. Random seismic waves fill the gaps between them.
+</Generator>
+
+<Generator name="Informed" images={[informed1, informed2]}>
+  The whole structure follows some geological knowledge, giving more realistic bodies, and faults are added.
+</Generator>
+
+<Generator name="Waveform-driven" images={[waveform1, waveform2]}>
+  The seismic reflection wave is generated first, then its structure is deformed to behave like real rock bodies.
+</Generator>
+
+## Method
+
+1. **Pre-train on synthetic images.** An Attention U-Net learns to predict a pinch-out probability for every pixel from 300,000 synthetic samples. Gaussian smoothing in the loss absorbs small errors in label position.
+2. **Finetune on a few real slices.** We update only the first and last convolution blocks and the attention gates, with a learning rate ten times lower. Random crops and augmentation stretch the few labeled slices.
+3. **Extract points.** Peaks in the probability map above a threshold become the predicted pinch-outs.
+
+## Results
+
+### Pre-training and finetuning work better together
+
+We compare training procedures on three benchmarks from the Gabriela volume, offshore Israel. Each uses a different labeling strategy, because no single one resolves the ambiguity above. Scores are average precision (AP), and higher is better.
+
+| Training procedure | HC<sub>15</sub> | PL<sub>50</sub> | TW<sub>10</sub> |
+| :--- | :---: | :---: | :---: |
+| Random model | 0.11 | 0.30 | 0.07 |
+| Real only | 0.26 | 0.65 | 0.27 |
+| Synthetic only | 0.18 | 0.73 | 0.20 |
+| Mixed real and synthetic | 0.40 | 0.85 | 0.33 |
+| Mixed, then finetuned on real | 0.41 | 0.84 | 0.44 |
+| Synthetic, then finetuned on mixed | 0.41 | 0.88 | **0.57** |
+| **Synthetic, then finetuned on real** | **0.44** | **0.92** | 0.46 |
+
+Each row uses the synthetic dataset combination that did best on the validation slice.
+
+- **HC<sub>15</sub> (Hard Commit):** 15 crops where every pixel must be labeled positive or negative.
+- **PL<sub>50</sub> (Partial Labels):** 50 crops where only confident regions are labeled and scored.
+- **TW<sub>10</sub> (Three-Way):** 10 crops labeled by tracking reflectors, with ambiguous pixels left out of the score.
+
+The benchmarks contain different shares of positive labels, so compare scores within each benchmark separately.
+
+### From a few slices to a whole volume
+
+After finetuning on our seven labeled slices, we ran the model on slices from across the volume, including its edges. Red circles are its predictions.
+
+<ImageGrid>
+  <Figure>
+    <Picture slot="figure" src={gabriela1000} alt="Slice 1000 with predicted pinch-outs circled in red" />
+    <Fragment slot="caption">Slice 1000, used for finetuning</Fragment>
+  </Figure>
+  <Figure>
+    <Picture slot="figure" src={gabriela2540} alt="Slice 2540 with predicted pinch-outs circled in red" />
+    <Fragment slot="caption">Slice 2540, unseen, chosen at random</Fragment>
+  </Figure>
+  <Figure>
+    <Picture slot="figure" src={gabriela100} alt="Slice 100 with predicted pinch-outs circled in red" />
+    <Fragment slot="caption">Slice 100, unseen, near one edge of the volume</Fragment>
+  </Figure>
+  <Figure>
+    <Picture slot="figure" src={gabriela3300} alt="Slice 3300 with predicted pinch-outs circled in red" />
+    <Fragment slot="caption">Slice 3300, unseen, at the far edge of the volume</Fragment>
+  </Figure>
+</ImageGrid>
+
+## BibTeX
+
+```bibtex
+@misc{cohen2026deeppinch,
+  title  = {DeepPinch: Few-Shot Stratigraphic Pinch-Out Detection in Seismic Images via Synthetic Pre-training},
+  author = {Cohen, Shimon and Agnon, Amotz and Werman, Michael},
+  year   = {2026},
+  note   = {Preprint}
+}
+```
+
+## Acknowledgements
+
+This work was supported by the Israel Science Foundation (ISF). We thank Dr. Benny Medvedev, Guy Tzarfati and Anna Vislobokov for their time, knowledge and help with the data. We thank the Natural Resources Administration of the Israeli Ministry of Energy for access to the Gabriela seismic data, and dGB Earth Sciences for making the F3 data available through [TerraNubis](https://terranubis.com).
